@@ -1,12 +1,14 @@
 /* ── ASCII meadow window ──────────────────────────────────────────────
-   Renders the loop inside the little Meadow window as coloured ASCII art.
+   Renders the loop as a bare window of coloured ASCII art.
 
    One WebGL quad does the whole job: the fragment shader samples the video
    once per character cell, turns luminance into a glyph, samples that glyph
    from an atlas, and tints it with the video's colour. Without WebGL a
    coarser 2D-canvas renderer takes over. The canvas is sized from its own
    CSS box, rendered at up to 2.5x for crisp glyphs, and stays 9:16 like the
-   source clip.
+   source clip. The canvas is transparent, so a second canvas can hold a
+   blurred copy of the glyphs behind it for a coloured bloom while the main
+   glyphs stay crisp.
 
    The stage only runs while it is on screen and the tab is visible, and it
    draws only when the video has a new frame (the loop is encoded at 24 fps),
@@ -38,6 +40,7 @@
 
     function createStage(root) {
         var canvas = root.querySelector('.ss-ascii');
+        var bloomCanvas = root.querySelector('.ss-bloom');
         var video = root.querySelector('.ss-video');
         var src = root.getAttribute('data-video-src');
         if (!canvas || !video || !src) return null;
@@ -50,6 +53,7 @@
         var uniforms = {};
         var atlasTexture = null;
         var videoTexture = null;
+        var bloomCtx = bloomCanvas ? bloomCanvas.getContext('2d') : null;
         var sampleCanvas = null;
         var sampleCtx = null;
         var palette = Object.create(null);
@@ -167,6 +171,15 @@
             canvas.width = bufferW;
             canvas.height = bufferH;
 
+            if (bloomCtx) {
+                var bloomW = Math.max(120, Math.round(bufferW * 0.5));
+                var bloomH = Math.max(210, Math.round(bufferH * 0.5));
+                if (bloomCanvas.width !== bloomW || bloomCanvas.height !== bloomH) {
+                    bloomCanvas.width = bloomW;
+                    bloomCanvas.height = bloomH;
+                }
+            }
+
             if (gl) {
                 gl.viewport(0, 0, bufferW, bufferH);
             } else if (ctx2d) {
@@ -251,7 +264,9 @@
 
         function initGL() {
             var options = {
-                alpha: false,
+                // Transparent glyphs: the page shows between them and the
+                // bloom canvas behind this one can glow through.
+                alpha: true,
                 antialias: false,
                 depth: false,
                 stencil: false,
@@ -345,7 +360,7 @@
 
         function drawGL() {
             gl.viewport(0, 0, bufferW, bufferH);
-            gl.clearColor(0.012, 0.017, 0.019, 1);
+            gl.clearColor(0, 0, 0, 0);
             gl.clear(gl.COLOR_BUFFER_BIT);
             gl.useProgram(program);
 
@@ -401,8 +416,7 @@
             sampleCtx.drawImage(video, sx, sy, sw, sh, 0, 0, cols, rows);
             var data = sampleCtx.getImageData(0, 0, cols, rows).data;
 
-            ctx2d.fillStyle = '#04070a';
-            ctx2d.fillRect(0, 0, width, height);
+            ctx2d.clearRect(0, 0, width, height);
             ctx2d.font = Math.round(cellCssH * 0.92) + 'px "Courier New", monospace';
             ctx2d.textAlign = 'center';
             ctx2d.textBaseline = 'middle';
@@ -454,6 +468,11 @@
             }
             hasFrame = true;
             if (!root.classList.contains('ss-ready')) root.classList.add('ss-ready');
+
+            if (bloomCtx) {
+                bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
+                bloomCtx.drawImage(canvas, 0, 0, bloomCanvas.width, bloomCanvas.height);
+            }
         }
 
         function tick(now) {
@@ -493,7 +512,7 @@
                 canvas = replacement;
             }
             gl = null;
-            ctx2d = canvas.getContext('2d', { alpha: false });
+            ctx2d = canvas.getContext('2d', { alpha: true });
             return !!ctx2d;
         }
 

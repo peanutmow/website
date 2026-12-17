@@ -1,14 +1,14 @@
 /* ── Socials ──────────────────────────────────────────────────────────
    A bare portrait window of coloured ASCII art plays the meadow loop in
-   the centre of the page. The bottom half of the screen is the site's
-   original transparent glass-block texture, with nothing layered on it.
-   On wide, tall screens the window is centred on the glass edge; on
-   smaller screens it sits in the middle of the top half so the links
-   still have room below. */
+   the centre of the page, with a soft bloom behind the glyphs. The bottom
+   half of the screen is the site's original transparent glass-block
+   texture, with nothing layered on it. On wide, tall screens the window
+   is centred on the glass edge; on smaller screens it sits in the middle
+   of the top half so the links still have room below. */
 
 .ss-stage {
     --ss-gutter: clamp(1.25rem, 2vw, 2.75rem);
-    --ss-win-h: clamp(8rem, 47vh, 36rem);
+    --ss-win-h: clamp(8rem, 48vh, 36rem);
     --ss-win-w: calc(var(--ss-win-h) * 0.5625);
     --ss-win-y: 25%;
     position: relative;
@@ -25,22 +25,39 @@
 
 /* ── The bare ASCII window ─────────────────────────────────────────── */
 
-.ss-ascii {
+.ss-ascii,
+.ss-bloom {
     position: absolute;
     left: 50%;
     top: var(--ss-win-y);
-    z-index: 2;
     display: block;
     width: var(--ss-win-w);
     height: var(--ss-win-h);
     aspect-ratio: 9 / 16;
     transform: translate(-50%, -50%);
-    opacity: 0;
-    transition: opacity 0.8s ease;
     pointer-events: none;
 }
 
+.ss-ascii {
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+/* A blurred copy of the transparent ASCII canvas sits behind the sharp
+   glyphs. The blur softens its edges into a coloured halo around the art,
+   on the page only — it is behind the glass sheet, never on top of it. */
+.ss-bloom {
+    z-index: 1;
+    opacity: 0;
+    filter: blur(22px) saturate(1.4) brightness(1.45);
+    transform: translate(-50%, -50%) scale(1.06);
+    mix-blend-mode: screen;
+    transition: opacity 1.1s ease 0.05s;
+}
+
 .ss-stage.ss-ready .ss-ascii { opacity: 1; }
+.ss-stage.ss-ready .ss-bloom { opacity: 0.78; }
 
 /* ── Transparent glass ────────────────────────────────────────────── */
 
@@ -320,7 +337,7 @@
 @media (min-width: 80rem) and (min-height: 45rem) {
     .ss-stage {
         --ss-gutter: clamp(1.25rem, 1.8vw, 2.75rem);
-        --ss-win-h: clamp(18rem, 60vh, 42rem);
+        --ss-win-h: clamp(18rem, min(76vh, 44vw), 52rem);
         --ss-win-y: 50%;
         --ss-win-gap: clamp(0.9rem, 1.4vw, 1.25rem);
         /* Everything in the glass lives in this left-hand block, which stops
@@ -354,6 +371,12 @@
 
     .ss-tag { display: none; }
     .ss-name { font-size: 0.79rem; }
+}
+
+/* Near 1280px the window's width cap keeps it large, so use slightly
+   tighter link type to leave the artwork its full clearance. */
+@media (min-width: 80rem) and (max-width: 84.999rem) and (min-height: 45rem) {
+    .ss-name { font-size: 0.735rem; }
 }
 
 /* Short desktop windows (e.g. 1280×720) still get the centred layout; a
