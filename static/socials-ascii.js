@@ -5,7 +5,8 @@
    once per character cell, turns luminance into a glyph, samples that glyph
    from an atlas, and tints it with the video's colour. Without WebGL a
    coarser 2D-canvas renderer takes over. The canvas is sized from its own
-   CSS box, so the window can change shape without stretching the artwork.
+   CSS box, rendered at up to 2.5x for crisp glyphs, and stays 9:16 like the
+   source clip.
 
    The stage only runs while it is on screen and the tab is visible, and it
    draws only when the video has a new frame (the loop is encoded at 24 fps),
@@ -153,13 +154,14 @@
             height = rect.height;
 
             var budget = Math.sqrt(MAX_PIXELS / (width * height));
-            pxScale = clamp(Math.min(window.devicePixelRatio || 1, 1.5), 0.45, 1.5);
+            // Supersample at least 1.5x and follow HiDPI screens up to 2.5x.
+            pxScale = clamp(window.devicePixelRatio || 1, 1.5, 2.5);
             pxScale = Math.min(pxScale, budget);
 
             bufferW = Math.max(2, Math.round(width * pxScale));
             bufferH = Math.max(2, Math.round(height * pxScale));
 
-            cellCssW = cellOverride || clamp(Math.round(width / 40), 4, 8);
+            cellCssW = cellOverride || clamp(Math.round(width / 64), 4, 8);
             cellCssH = Math.round(cellCssW * 1.66);
 
             canvas.width = bufferW;

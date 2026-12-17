@@ -8,7 +8,7 @@
 
 .ss-stage {
     --ss-gutter: clamp(1.25rem, 2vw, 2.75rem);
-    --ss-win-h: clamp(8rem, 46vh, 30rem);
+    --ss-win-h: clamp(8rem, 47vh, 36rem);
     --ss-win-w: calc(var(--ss-win-h) * 0.5625);
     --ss-win-y: 25%;
     position: relative;
@@ -57,7 +57,14 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: url('/assets/glassblock4k-preview.avif') center / cover no-repeat, rgba(255, 255, 255, 0.015);
+    /* A seamless tile cut from the 4K glass-block source. The tile is shown
+       at one fixed pixel size and repeated, so block scale and alignment
+       stay identical at every window width (and stay sharp on HiDPI). */
+    background-color: rgba(255, 255, 255, 0.015);
+    background-image: url('/assets/socials-glass-tile.avif');
+    background-repeat: repeat;
+    background-position: center top;
+    background-size: 732px 576px;
     -webkit-backdrop-filter: blur(1.5px);
     backdrop-filter: blur(1.5px);
 }
@@ -313,6 +320,7 @@
 @media (min-width: 80rem) and (min-height: 45rem) {
     .ss-stage {
         --ss-gutter: clamp(1.25rem, 1.8vw, 2.75rem);
+        --ss-win-h: clamp(18rem, 60vh, 42rem);
         --ss-win-y: 50%;
         --ss-win-gap: clamp(0.9rem, 1.4vw, 1.25rem);
         /* Everything in the glass lives in this left-hand block, which stops
