@@ -49,6 +49,11 @@ const TEMPLATES: &[(&str, &str, &str)] = &[
         include_str!("../socials/index.html"),
     ),
     (
+        "socials_panel.html",
+        "templates/socials_panel.html",
+        include_str!("../templates/socials_panel.html"),
+    ),
+    (
         "music.html",
         "templates/music.html",
         include_str!("../templates/music.html"),
@@ -240,6 +245,29 @@ mod tests {
         assert!(payload < head_end);
     }
 
+    #[test]
+    fn socials_stage_keeps_its_embed_links_profile_aware() {
+        let landing = decode_escapes(&home(Site::personal()));
+        let standalone = decode_escapes(&socials_page(Site::personal()));
+
+        for html in [&landing, &standalone] {
+            assert!(html.contains("class=\"ss-stage\""));
+            assert!(html.contains("data-video-src=\"/assets/socials-ascii.mp4"));
+            assert!(html.contains("class=\"ss-ascii\""));
+            assert!(html.contains("class=\"ss-glass\""));
+            assert!(!html.contains("si-item"));
+        }
+
+        // Friends, Cool Sites and Experiments open the in-place site window.
+        assert_eq!(landing.matches("class=\"ss-list\" data-embed").count(), 3);
+        assert!(landing.contains("href=\"https://alexinabox.de/\""));
+
+        // The standalone document has no site-window runtime, so it navigates
+        // to the landing page with the site in the query string instead.
+        assert_eq!(standalone.matches("class=\"ss-list\" data-embed").count(), 0);
+        assert!(standalone.contains("href=\"/?site=https%3A%2F%2Falexinabox.de%2F\""));
+        assert!(standalone.contains("target=\"_top\""));
+    }
     /// The artwork is the water alone, so it names nobody and both profiles
     /// point at the same file.
     #[test]
@@ -366,6 +394,7 @@ mod tests {
             &serde_json::json!({
                 "site": site,
                 "meta": crate::embed::socials(&site, "https://example.test"),
+                "socials_embed": true,
             }),
         )
     }

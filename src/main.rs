@@ -406,6 +406,7 @@ async fn socials_content_page(
         &serde_json::json!({
             "site": site,
             "meta": meta,
+            "socials_embed": true,
         }),
     )
 }

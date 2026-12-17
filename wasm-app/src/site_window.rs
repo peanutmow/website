@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
-use gloo::events::EventListener;
+use gloo::events::{EventListener, EventListenerOptions};
 use gloo::render::{request_animation_frame, AnimationFrame};
 use gloo::timers::callback::Timeout;
 use gloo::utils::{document, window};
@@ -146,7 +146,7 @@ fn bind(site: &Rc<RefCell<Site>>, close: Option<HtmlElement>) {
     });
     std::mem::forget(listener);
 
-    for link in query_all(".si-list[data-embed] a") {
+    for link in query_all(".ss-list[data-embed] a") {
         let Some(anchor) = link.dyn_into::<HtmlAnchorElement>().ok() else {
             continue;
         };
@@ -155,7 +155,11 @@ fn bind(site: &Rc<RefCell<Site>>, close: Option<HtmlElement>) {
             .get_attribute("data-name")
             .unwrap_or_else(|| host_of(&url));
         let site_link = site.clone();
-        let listener = EventListener::new(anchor.as_ref(), "click", move |event| {
+        let listener = EventListener::new_with_options(
+            anchor.as_ref(),
+            "click",
+            EventListenerOptions::enable_prevent_default(),
+            move |event| {
             event.prevent_default();
             let _ = window().scroll_to_with_x_and_y(0.0, 0.0);
             let site_link = site_link.clone();
@@ -165,7 +169,8 @@ fn bind(site: &Rc<RefCell<Site>>, close: Option<HtmlElement>) {
                 site_link.borrow_mut().open(&url, &name);
             })
             .forget();
-        });
+            },
+        );
         std::mem::forget(listener);
     }
 }

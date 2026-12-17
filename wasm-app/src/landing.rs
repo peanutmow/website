@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use gloo::events::EventListener;
+use gloo::events::{EventListener, EventListenerOptions};
 use gloo::timers::callback::{Interval, Timeout};
 use gloo::utils::{document, window};
 use wasm_bindgen::prelude::*;
@@ -198,7 +198,6 @@ fn menu() {
     }
 
     let warmed = Rc::new(RefCell::new(false));
-    let socials_loaded = Rc::new(RefCell::new(false));
     let pages = Rc::new(pages);
 
     for button in query_all(".btn[data-page]") {
@@ -208,8 +207,14 @@ fn menu() {
         let socials = socials.clone();
         let pages = pages.clone();
         let warmed = warmed.clone();
-        let socials_loaded = socials_loaded.clone();
-        let listener = EventListener::new(button.as_ref(), "click", move |event| {
+        // gloo's default listener is passive, which makes prevent_default() a
+        // no-op: the "#" href would still navigate and scroll the page top.
+        // These buttons need an active listener.
+        let listener = EventListener::new_with_options(
+            button.as_ref(),
+            "click",
+            EventListenerOptions::enable_prevent_default(),
+            move |event| {
             event.prevent_default();
             if page == "how" {
                 if let Some(function) = js_sys::Reflect::get(&window(), &JsValue::from_str("openInspect"))
@@ -224,8 +229,7 @@ fn menu() {
             if page == "socials" {
                 socials.class_list().add_1("visible").ok();
                 frame.style().set_property("display", "none").ok();
-                frame.set_src("");
-                upgrade_socials(&socials, &socials_loaded);
+                frame.set_src("about:blank");
             } else {
                 socials.class_list().remove_1("visible").ok();
                 frame.style().set_property("display", "").ok();
@@ -241,7 +245,8 @@ fn menu() {
             let options = web_sys::ScrollIntoViewOptions::new();
             options.set_behavior(web_sys::ScrollBehavior::Smooth);
             let _ = panel.scroll_into_view_with_scroll_into_view_options(&options);
-        });
+            },
+        );
         std::mem::forget(listener);
     }
 }
@@ -258,33 +263,6 @@ fn warm(page: &str, warmed: &Rc<RefCell<bool>>) {
             }
         }
     }
-}
-
-fn upgrade_socials(socials: &HtmlElement, loaded: &Rc<RefCell<bool>>) {
-    if *loaded.borrow() {
-        return;
-    }
-    *loaded.borrow_mut() = true;
-    let Some(image) = document()
-        .create_element("img")
-        .ok()
-        .and_then(|element| element.dyn_into::<HtmlImageElement>().ok())
-    else {
-        return;
-    };
-    let socials = socials.clone();
-    let image_for_load = image.clone();
-    let listener = EventListener::new(&image, "load", move |_| {
-        let source = image_for_load
-            .get_attribute("src")
-            .unwrap_or_else(|| "/assets/glassblock4k.avif?v=3".to_string());
-        socials
-            .style()
-            .set_property("background-image", &format!("url('{source}')"))
-            .ok();
-    });
-    std::mem::forget(listener);
-    image.set_src("/assets/glassblock4k.avif?v=3");
 }
 
 fn stir() {

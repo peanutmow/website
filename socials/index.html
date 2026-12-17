@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,218 +7,33 @@
     {% include "meta.html" %}
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/site-links.css">
+    <link rel="stylesheet" href="/static/socials.css?v=3">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
         html, body {
             width: 100%;
-            min-height: 100vh;
-            background: transparent;
+            min-height: 100%;
+            background: #04070a;
+            color: #fff;
         }
         body {
             font-family: 'Geist', 'Helvetica Neue', Arial, sans-serif;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: transparent;
         }
-
-        .body-bg {
-            position: fixed;
-            inset: 0;
-            background: url('/assets/glassblock4k.avif') center/cover no-repeat, rgba(255,255,255,0.015);
-            backdrop-filter: blur(1.5px);
-            -webkit-backdrop-filter: blur(1.5px);
-            will-change: transform;
-            transform: translateZ(0);
-            z-index: 0;
-            pointer-events: none;
+        .site-footer {
+            margin: 0 auto;
+            padding: 1.5rem 1.5rem 2rem;
+            border-top: 0;
         }
-
-        .page-wrap {
-            position: relative;
-            z-index: 1;
-            max-width: 560px;
-            width: 100%;
-            padding: 2rem;
-        }
-
-        .page-header {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-        .page-header h1 {
-            font-size: 1.1rem;
-            letter-spacing: 6px;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.85);
-            font-weight: 300;
-        }
-
-        .section { margin-bottom: 2rem; }
-        .section:last-child { margin-bottom: 0; }
-
-        .section-header {
-            font-size: 0.6rem;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-            margin-bottom: 0.75rem;
-            padding-left: 0.25rem;
-        }
-
-        .link-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-        }
-
-        .link-item {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 0.8rem 1.1rem;
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 8px;
-            text-decoration: none;
-            color: rgba(255,255,255,0.65);
-            transition: color 0.25s ease, border-color 0.25s ease;
-            text-align: left;
-            background: rgba(255,255,255,0.04);
-            contain: paint;
-        }
-        .link-item:hover {
-            color: rgba(255,255,255,0.9);
-            border-color: rgba(255,255,255,0.2);
-            background: rgba(255,255,255,0.06);
-        }
-
-        .link-item .tag {
-            font-size: 0.55rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.4);
-            min-width: 70px;
-            flex-shrink: 0;
-        }
-        .link-item .name {
-            font-size: 0.85rem;
-            color: rgba(255,255,255,0.8);
-        }
-        .link-item:hover .name { color: rgba(255,255,255,0.9); }
-
-        .link-item.placeholder { cursor: default; opacity: 0.35; }
-        .link-item.placeholder:hover {
-            border-color: rgba(255,255,255,0.06);
-            background: rgba(255,255,255,0.02);
-            color: rgba(255,255,255,0.45);
-        }
-        .link-item.placeholder .name {
-            font-size: 0.65rem;
-            color: rgba(255,255,255,0.2);
-            font-style: italic;
-        }
-
+        .site-footer .site-links { margin-top: 0; }
     </style>
 </head>
 <body>
-    <div class="body-bg"></div>
-    <div class="page-wrap">
-        <div class="page-header">
-            <h1>Connect</h1>
-        </div>
+    {% include "socials_panel.html" %}
 
-        <div class="section">
-            <div class="section-header">My Accounts</div>
-            <div class="link-list">
-                {% if site.mastodon_url %}
-                <a href="{{ site.mastodon_url }}" target="_blank" rel="me noopener" class="link-item">
-                    <span class="tag">Mastodon</span>
-                    <span class="name">@{{ site.mastodon_handle }}</span>
-                </a>
-                {% endif %}
-                {% if site.x_url %}
-                <a href="{{ site.x_url }}" target="_blank" class="link-item">
-                    <span class="tag">X</span>
-                    <span class="name">@{{ site.x_handle }}</span>
-                </a>
-                {% endif %}
-                <a href="{{ site.github_url }}" target="_blank" class="link-item">
-                    <span class="tag">GitHub</span>
-                    <span class="name">{{ site.github_handle }}</span>
-                </a>
-                {% if site.discord_url %}
-                <a href="{{ site.discord_url }}" target="_blank" class="link-item">
-                    <span class="tag">Discord</span>
-                    <span class="name">{{ site.discord_handle }}</span>
-                </a>
-                {% endif %}
-            </div>
-        </div>
-
-        {% if not site.professional %}
-        <div class="section">
-            <div class="section-header">Experiments</div>
-            <div class="link-list" data-embed>
-                <a href="/?site=https%3A%2F%2Fai.alicemow.org%2F" target="_top" class="link-item">
-                    <span class="tag">AI</span>
-                    <span class="name">alice-1b &mdash; talk to the tiny brain</span>
-                </a>
-            </div>
-        </div>
-
-        <div class="section">
-            <div class="section-header">Friends</div>
-            <div class="link-list" data-embed>
-                <a href="/?site=https%3A%2F%2Falexinabox.de%2F" target="_top" class="link-item">
-                    <span class="tag">Link</span>
-                    <span class="name">alexinabox.de &mdash; Alex</span>
-                </a>
-                <a href="/?site=https%3A%2F%2Fsetsunai.moe%2F" target="_top" class="link-item">
-                    <span class="tag">Link</span>
-                    <span class="name">setsunai.moe &mdash; Rachel</span>
-                </a>
-                <a href="/?site=https%3A%2F%2Fpheebnest.nekoweb.org%2F" target="_top" class="link-item">
-                    <span class="tag">Link</span>
-                    <span class="name">pheebnest.nekoweb.org &mdash; Phoebe</span>
-                </a>
-            </div>
-        </div>
-
-        <div class="section">
-            <div class="section-header">Cool Sites</div>
-            <div class="link-list" data-embed>
-                <a href="/?site=https%3A%2F%2Fvaldevia.art%2F" target="_top" class="link-item">
-                    <span class="tag">Link</span>
-                    <span class="name">valdevia.art</span>
-                </a>
-                <a href="/?site=https%3A%2F%2Ffontjoy.com%2F" target="_top" class="link-item">
-                    <span class="tag">Link</span>
-                    <span class="name">fontjoy.com</span>
-                </a>
-                <a href="/?site=https%3A%2F%2F64f.de%2F" target="_top" class="link-item">
-                    <span class="tag">Link</span>
-                    <span class="name">64f.de</span>
-                </a>
-                <a href="/?site=https%3A%2F%2Fmeye.dk%2F" target="_top" class="link-item">
-                    <span class="tag">Link</span>
-                    <span class="name">meye.dk</span>
-                </a>
-                <a href="/?site=https%3A%2F%2Fwww.tooooools.app" target="_top" class="link-item">
-                    <span class="tag">Link</span>
-                    <span class="name">tooooools.app</span>
-                </a>
-            </div>
-        </div>
-        {% endif %}
-    </div>
-
-    <script src="/static/app.js"></script>
     <footer class="site-footer">
         {% include "site_footer.html" %}
     </footer>
+
+    <script src="/static/socials-ascii.js?v=3"></script>
 </body>
 </html>
