@@ -17,7 +17,7 @@
     var RAMP = ' .:-=+*#%@';
     var ATLAS_TILE_H = 96;
     var ATLAS_TILE_W = 58;
-    var VIDEO_TOP = 0.02;      // crop anchor: keep a sliver of horizon at the top
+    var VIDEO_TOP = 0;         // the window is 9:16 like the clip: show the whole frame
     var MAX_PIXELS = 3.0e6;    // drawing-buffer budget
 
     var stages = Array.prototype.slice.call(
@@ -159,7 +159,7 @@
             bufferW = Math.max(2, Math.round(width * pxScale));
             bufferH = Math.max(2, Math.round(height * pxScale));
 
-            cellCssW = cellOverride || clamp(Math.round(width / 44), 6, 8);
+            cellCssW = cellOverride || clamp(Math.round(width / 40), 4, 8);
             cellCssH = Math.round(cellCssW * 1.66);
 
             canvas.width = bufferW;

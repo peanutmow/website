@@ -1,17 +1,15 @@
 /* ── Socials ──────────────────────────────────────────────────────────
-   A small framed window plays the loop as coloured ASCII art in the
-   middle of the page, and a transparent glass sheet covers the bottom
-   half. On wide screens the window sits on the glass edge so the meadow
-   is crisp above it and seen through the glass below it; the links sit
-   together on the left, clear of the window. On narrow / short screens
-   the window moves into the top half and the links use the full width. */
+   A bare portrait window of coloured ASCII art plays the meadow loop in
+   the centre of the page. The bottom half of the screen is the site's
+   original transparent glass-block texture, with nothing layered on it.
+   On wide, tall screens the window is centred on the glass edge; on
+   smaller screens it sits in the middle of the top half so the links
+   still have room below. */
 
 .ss-stage {
     --ss-gutter: clamp(1.25rem, 2vw, 2.75rem);
-    --ss-win-bar: 1.7rem;
-    /* Small-screen layout: a self-contained window centred in the top half. */
-    --ss-win-w: clamp(12rem, min(62vw, 31vh), 22rem);
-    --ss-win-h: calc(var(--ss-win-w) * 0.6667 + var(--ss-win-bar));
+    --ss-win-h: clamp(8rem, 46vh, 30rem);
+    --ss-win-w: calc(var(--ss-win-h) * 0.5625);
     --ss-win-y: 25%;
     position: relative;
     width: 100%;
@@ -19,115 +17,36 @@
     height: 100dvh;
     overflow: hidden;
     isolation: isolate;
-    background:
-        radial-gradient(44rem 32rem at 50% 44%, rgba(120, 142, 86, 0.075), rgba(120, 142, 86, 0) 72%),
-        #050709;
+    background: #050709;
     color: #fff;
     font-family: 'Geist', 'Helvetica Neue', Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
 }
 
-/* ── The little meadow window ─────────────────────────────────────── */
+/* ── The bare ASCII window ─────────────────────────────────────────── */
 
-.ss-window {
+.ss-ascii {
     position: absolute;
     left: 50%;
     top: var(--ss-win-y);
     z-index: 2;
-    width: var(--ss-win-w);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 0.9rem;
-    background: #070a09;
-    box-shadow:
-        0 30px 70px rgba(0, 0, 0, 0.58),
-        0 0 60px rgba(145, 170, 110, 0.07);
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    user-select: none;
-}
-
-.ss-window-bar {
-    flex: 0 0 var(--ss-win-bar);
-    height: var(--ss-win-bar);
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0 0.68rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.075);
-    background: rgba(255, 255, 255, 0.035);
-    font-size: 0.5rem;
-    line-height: 1;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.44);
-    white-space: nowrap;
-}
-
-.ss-window-dots {
-    justify-self: start;
-    display: flex;
-    gap: 0.28rem;
-}
-
-.ss-window-dots i {
-    width: 0.32rem;
-    height: 0.32rem;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.24);
-}
-
-.ss-window-dots i:nth-child(2) { background: rgba(255, 255, 255, 0.16); }
-.ss-window-dots i:nth-child(3) { background: rgba(255, 255, 255, 0.1); }
-
-.ss-window-title {
-    justify-self: center;
-    padding-left: 0.22em;
-}
-
-.ss-window-live {
-    justify-self: end;
-    display: flex;
-    align-items: center;
-    gap: 0.36rem;
-    font-size: 0.46rem;
-    letter-spacing: 0.16em;
-    color: rgba(255, 255, 255, 0.34);
-}
-
-.ss-window-live i {
-    width: 0.28rem;
-    height: 0.28rem;
-    border-radius: 50%;
-    background: #a6c47a;
-    box-shadow: 0 0 0.5rem rgba(166, 196, 122, 0.6);
-}
-
-.ss-window-view {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    overflow: hidden;
-    background: #050807 url('/assets/socials-poster.jpg') 50% 0% / cover no-repeat;
-}
-
-.ss-ascii {
-    position: absolute;
-    inset: 0;
     display: block;
-    width: 100%;
-    height: 100%;
+    width: var(--ss-win-w);
+    height: var(--ss-win-h);
+    aspect-ratio: 9 / 16;
+    transform: translate(-50%, -50%);
     opacity: 0;
     transition: opacity 0.8s ease;
+    pointer-events: none;
 }
 
 .ss-stage.ss-ready .ss-ascii { opacity: 1; }
 
 /* ── Transparent glass ────────────────────────────────────────────── */
 
+/* Exactly the original glass: the glass-block texture over the faintest
+   white veil, with the original 1.5px backdrop blur. No gradients, no
+   highlights, no shadows, no extra effects on top. */
 .ss-glass {
     position: absolute;
     left: 0;
@@ -138,29 +57,9 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-top: 1px solid rgba(255, 255, 255, 0.19);
-    background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.055) 0%,
-        rgba(255, 255, 255, 0.028) 20%,
-        rgba(255, 255, 255, 0.018) 100%
-    );
-    -webkit-backdrop-filter: blur(1.5px) saturate(1.06);
-    backdrop-filter: blur(1.5px) saturate(1.06);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-/* The faint glass-block pattern is the site's original glass texture, kept
-   transparent here so the window still shows through the sheet. */
-.ss-glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background: url('/assets/glassblock4k-preview.avif') center / cover no-repeat;
-    opacity: 0.22;
-    mix-blend-mode: screen;
-    pointer-events: none;
+    background: url('/assets/glassblock4k-preview.avif') center / cover no-repeat, rgba(255, 255, 255, 0.015);
+    -webkit-backdrop-filter: blur(1.5px);
+    backdrop-filter: blur(1.5px);
 }
 
 .ss-inner {
@@ -365,18 +264,12 @@
     to { transform: translateY(0); }
 }
 
-@keyframes ss-window-in {
-    from { opacity: 0; transform: translate(-50%, -46%) scale(0.965); }
-    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
-
 @keyframes ss-rise-soft {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
 .ss-enter .ss-glass { animation: ss-rise 1.05s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.ss-enter .ss-window { animation: ss-window-in 0.9s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .ss-enter .ss-head { animation: ss-rise-soft 0.8s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .ss-enter .ss-section:nth-child(1) { animation: ss-rise-soft 0.8s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .ss-enter .ss-section:nth-child(2) { animation: ss-rise-soft 0.8s 0.38s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -414,17 +307,16 @@
     .ss-cols { row-gap: 0.7rem; }
 }
 
-/* Wide, tall screens: centre the small window on the glass edge. Its top
-   half stays crisp, its bottom half is seen through the transparent sheet.
-   All links sit together on the left, two columns, clear of the window. */
-@media (min-width: 80rem) and (min-height: 48rem) {
+/* Wide, tall screens: centre the bare ASCII window on the glass edge. Its
+   top half is crisp against the page; its bottom half is behind the bare
+   glass texture. All links sit together on the left, clear of it. */
+@media (min-width: 80rem) and (min-height: 45rem) {
     .ss-stage {
         --ss-gutter: clamp(1.25rem, 1.8vw, 2.75rem);
-        --ss-win-w: clamp(15rem, min(23vw, 33vh), 24rem);
         --ss-win-y: 50%;
         --ss-win-gap: clamp(0.9rem, 1.4vw, 1.25rem);
         /* Everything in the glass lives in this left-hand block, which stops
-           short of the window so no heading or link crosses the artwork. */
+           short of the artwork so no heading or link crosses it. */
         --ss-left-w: min(
             32rem,
             calc(50vw - var(--ss-win-w) * 0.5 - var(--ss-win-gap) - var(--ss-gutter))
@@ -456,9 +348,16 @@
     .ss-name { font-size: 0.79rem; }
 }
 
+/* Short desktop windows (e.g. 1280×720) still get the centred layout; a
+   slightly tighter rhythm keeps every link inside the half-height glass. */
+@media (min-width: 80rem) and (min-height: 45rem) and (max-height: 47.999rem) {
+    .ss-inner { padding-top: 0.75rem; padding-bottom: 0.65rem; }
+    .ss-head { margin-bottom: 0.6rem; }
+    .ss-col { gap: 0.7rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .ss-enter .ss-glass,
-    .ss-enter .ss-window,
     .ss-enter .ss-head,
     .ss-enter .ss-section { animation: none; }
 
