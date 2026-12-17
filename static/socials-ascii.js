@@ -1,11 +1,11 @@
-/* ── ASCII video stage ────────────────────────────────────────────────
-   Renders the Connect loop as coloured ASCII art.
+/* ── ASCII meadow window ──────────────────────────────────────────────
+   Renders the loop inside the little Meadow window as coloured ASCII art.
 
-   One full-screen WebGL quad does the whole job: the fragment shader samples
-   the video once per character cell, turns luminance into a glyph, samples
-   that glyph from an atlas, and tints it with the video's colour. The blurred
-   copy behind the glass is just a second, filtered canvas. Without WebGL a
-   coarser 2D-canvas renderer takes over.
+   One WebGL quad does the whole job: the fragment shader samples the video
+   once per character cell, turns luminance into a glyph, samples that glyph
+   from an atlas, and tints it with the video's colour. Without WebGL a
+   coarser 2D-canvas renderer takes over. The canvas is sized from its own
+   CSS box, so the window can change shape without stretching the artwork.
 
    The stage only runs while it is on screen and the tab is visible, and it
    draws only when the video has a new frame (the loop is encoded at 24 fps),
@@ -37,7 +37,6 @@
 
     function createStage(root) {
         var canvas = root.querySelector('.ss-ascii');
-        var bloomCanvas = root.querySelector('.ss-bloom');
         var video = root.querySelector('.ss-video');
         var src = root.getAttribute('data-video-src');
         if (!canvas || !video || !src) return null;
@@ -50,7 +49,6 @@
         var uniforms = {};
         var atlasTexture = null;
         var videoTexture = null;
-        var bloomCtx = bloomCanvas ? bloomCanvas.getContext('2d') : null;
         var sampleCanvas = null;
         var sampleCtx = null;
         var palette = Object.create(null);
@@ -58,7 +56,7 @@
 
         var width = 0, height = 0;
         var pxScale = 1;
-        var cellCssW = 9, cellCssH = 15;
+        var cellCssW = 7, cellCssH = 12;
         var cellOverride = 0;
         var bufferW = 0, bufferH = 0;
 
@@ -148,7 +146,8 @@
         }
 
         function size() {
-            var rect = root.getBoundingClientRect();
+            // Measure the canvas, not the stage: it lives inside the window.
+            var rect = canvas.getBoundingClientRect();
             if (rect.width < 2 || rect.height < 2) return;
             width = rect.width;
             height = rect.height;
@@ -160,20 +159,11 @@
             bufferW = Math.max(2, Math.round(width * pxScale));
             bufferH = Math.max(2, Math.round(height * pxScale));
 
-            cellCssW = cellOverride || clamp(Math.round(width / 122), 9, 15);
+            cellCssW = cellOverride || clamp(Math.round(width / 44), 6, 8);
             cellCssH = Math.round(cellCssW * 1.66);
 
             canvas.width = bufferW;
             canvas.height = bufferH;
-
-            if (bloomCtx) {
-                var bloomW = Math.max(160, Math.round(bufferW * 0.5));
-                var bloomH = Math.max(90, Math.round(bufferH * 0.5));
-                if (bloomCanvas.width !== bloomW || bloomCanvas.height !== bloomH) {
-                    bloomCanvas.width = bloomW;
-                    bloomCanvas.height = bloomH;
-                }
-            }
 
             if (gl) {
                 gl.viewport(0, 0, bufferW, bufferH);
@@ -429,10 +419,13 @@
                     var key = ((red >> 3) << 10) | ((green >> 3) << 5) | (blue >> 3);
                     var colour = palette[key];
                     if (!colour) {
-                        colour = 'rgb(' +
-                            Math.min(255, ((red >> 3) << 3) * 1.5 | 0) + ',' +
-                            Math.min(255, ((green >> 3) << 3) * 1.5 | 0) + ',' +
-                            Math.min(255, ((blue >> 3) << 3) * 1.5 | 0) + ')';
+                        // Match the WebGL shader's saturation and gain.
+                        var tint = function (channel) {
+                            var value = (((channel / 255 - lum) * 1.5 + lum) * 1.6 + 0.012) * 255;
+                            return Math.max(0, Math.min(255, Math.round(value)));
+                        };
+                        colour = 'rgb(' + tint((red >> 3) << 3) + ',' +
+                            tint((green >> 3) << 3) + ',' + tint((blue >> 3) << 3) + ')';
                         palette[key] = colour;
                     }
                     ctx2d.fillStyle = colour;
@@ -459,11 +452,6 @@
             }
             hasFrame = true;
             if (!root.classList.contains('ss-ready')) root.classList.add('ss-ready');
-
-            if (bloomCtx) {
-                bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
-                bloomCtx.drawImage(canvas, 0, 0, bloomCanvas.width, bloomCanvas.height);
-            }
         }
 
         function tick(now) {

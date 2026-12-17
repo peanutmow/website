@@ -9,10 +9,15 @@
 {%- endmacro -%}
 
 <div class="ss-stage" data-ascii-stage data-video-src="/assets/socials-ascii.mp4?v=1">
-    <div class="ss-media" aria-hidden="true">
-        <canvas class="ss-ascii" width="1600" height="900"></canvas>
-        <canvas class="ss-bloom" width="800" height="450"></canvas>
-        <div class="ss-vignette"></div>
+    <div class="ss-window" aria-hidden="true">
+        <div class="ss-window-bar">
+            <span class="ss-window-dots"><i></i><i></i><i></i></span>
+            <span class="ss-window-title">Meadow</span>
+            <span class="ss-window-live"><i></i>live</span>
+        </div>
+        <div class="ss-window-view">
+            <canvas class="ss-ascii" width="720" height="480"></canvas>
+        </div>
     </div>
 
     <div class="ss-glass">
@@ -24,78 +29,84 @@
             </header>
 
             <div class="ss-cols">
-                <section class="ss-section">
-                    <h3 class="ss-label">My Accounts</h3>
-                    <div class="ss-list">
-                        {% if site.mastodon_url %}
-                        <!-- rel="me" is what lets Mastodon mark this link as verified
-                             on the profile. It has to be in the server-rendered HTML:
-                             Mastodon's crawler does not run JavaScript. -->
-                        <a href="{{ site.mastodon_url }}" target="_blank" rel="me noopener" class="ss-item">
-                            <span class="ss-name">@{{ site.mastodon_handle }}</span><span class="ss-tag">Mastodon</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                        {% endif %}
-                        {% if site.x_url %}
-                        <a href="{{ site.x_url }}" target="_blank" rel="noopener" class="ss-item">
-                            <span class="ss-name">@{{ site.x_handle }}</span><span class="ss-tag">X</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                        {% endif %}
-                        <a href="{{ site.github_url }}" target="_blank" rel="noopener" class="ss-item">
-                            <span class="ss-name">{{ site.github_handle }}</span><span class="ss-tag">GitHub</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                        {% if site.discord_url %}
-                        <a href="{{ site.discord_url }}" target="_blank" rel="noopener" class="ss-item">
-                            <span class="ss-name">{{ site.discord_handle }}</span><span class="ss-tag">Discord</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                        {% endif %}
-                    </div>
-                </section>
+                <div class="ss-col">
+                    <section class="ss-section">
+                        <h3 class="ss-label">My Accounts</h3>
+                        <div class="ss-list">
+                            {% if site.mastodon_url %}
+                            <!-- rel="me" is what lets Mastodon mark this link as verified
+                                 on the profile. It has to be in the server-rendered HTML:
+                                 Mastodon's crawler does not run JavaScript. -->
+                            <a href="{{ site.mastodon_url }}" target="_blank" rel="me noopener" class="ss-item">
+                                <span class="ss-name">@{{ site.mastodon_handle }}</span><span class="ss-tag">Mastodon</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                            {% endif %}
+                            {% if site.x_url %}
+                            <a href="{{ site.x_url }}" target="_blank" rel="noopener" class="ss-item">
+                                <span class="ss-name">@{{ site.x_handle }}</span><span class="ss-tag">X</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                            {% endif %}
+                            <a href="{{ site.github_url }}" target="_blank" rel="noopener" class="ss-item">
+                                <span class="ss-name">{{ site.github_handle }}</span><span class="ss-tag">GitHub</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                            {% if site.discord_url %}
+                            <a href="{{ site.discord_url }}" target="_blank" rel="noopener" class="ss-item">
+                                <span class="ss-name">{{ site.discord_handle }}</span><span class="ss-tag">Discord</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </section>
+
+                    {% if not site.professional %}
+                    <section class="ss-section">
+                        <h3 class="ss-label">Friends</h3>
+                        <div class="ss-list"{% if not socials_embed %} data-embed{% endif %}>
+                            <a href="{{ href_for('https://alexinabox.de/', 'https%3A%2F%2Falexinabox.de%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
+                                <span class="ss-name">alexinabox.de</span><span class="ss-tag">Alex</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a href="{{ href_for('https://setsunai.moe/', 'https%3A%2F%2Fsetsunai.moe%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
+                                <span class="ss-name">setsunai.moe</span><span class="ss-tag">Rachel</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a href="{{ href_for('https://pheebnest.nekoweb.org/', 'https%3A%2F%2Fpheebnest.nekoweb.org%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
+                                <span class="ss-name">pheebnest.nekoweb.org</span><span class="ss-tag">Pheeb</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                        </div>
+                    </section>
+                    {% endif %}
+                </div>
 
                 {% if not site.professional %}
-                <section class="ss-section">
-                    <h3 class="ss-label">Friends</h3>
-                    <div class="ss-list"{% if not socials_embed %} data-embed{% endif %}>
-                        <a href="{{ href_for('https://alexinabox.de/', 'https%3A%2F%2Falexinabox.de%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
-                            <span class="ss-name">alexinabox.de</span><span class="ss-tag">Alex</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                        <a href="{{ href_for('https://setsunai.moe/', 'https%3A%2F%2Fsetsunai.moe%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
-                            <span class="ss-name">setsunai.moe</span><span class="ss-tag">Rachel</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                        <a href="{{ href_for('https://pheebnest.nekoweb.org/', 'https%3A%2F%2Fpheebnest.nekoweb.org%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
-                            <span class="ss-name">pheebnest.nekoweb.org</span><span class="ss-tag">Pheeb</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                    </div>
-                </section>
+                <div class="ss-col">
+                    <section class="ss-section">
+                        <h3 class="ss-label">Cool Sites</h3>
+                        <div class="ss-list"{% if not socials_embed %} data-embed{% endif %}>
+                            <a href="{{ href_for('https://valdevia.art/', 'https%3A%2F%2Fvaldevia.art%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
+                                <span class="ss-name">valdevia.art</span><span class="ss-tag">art</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a href="{{ href_for('https://fontjoy.com/', 'https%3A%2F%2Ffontjoy.com%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
+                                <span class="ss-name">fontjoy.com</span><span class="ss-tag">type</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a href="{{ href_for('https://64f.de/', 'https%3A%2F%2F64f.de%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
+                                <span class="ss-name">64f.de</span><span class="ss-tag">photos</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a href="{{ href_for('https://meye.dk/', 'https%3A%2F%2Fmeye.dk%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
+                                <span class="ss-name">meye.dk</span><span class="ss-tag">design</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                            <a href="{{ href_for('https://www.tooooools.app', 'https%3A%2F%2Fwww.tooooools.app') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
+                                <span class="ss-name">tooooools.app</span><span class="ss-tag">toys</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                        </div>
+                    </section>
 
-                <section class="ss-section">
-                    <h3 class="ss-label">Cool Sites</h3>
-                    <div class="ss-list"{% if not socials_embed %} data-embed{% endif %}>
-                        <a href="{{ href_for('https://valdevia.art/', 'https%3A%2F%2Fvaldevia.art%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
-                            <span class="ss-name">valdevia.art</span><span class="ss-tag">art</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                        <a href="{{ href_for('https://fontjoy.com/', 'https%3A%2F%2Ffontjoy.com%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
-                            <span class="ss-name">fontjoy.com</span><span class="ss-tag">type</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                        <a href="{{ href_for('https://64f.de/', 'https%3A%2F%2F64f.de%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
-                            <span class="ss-name">64f.de</span><span class="ss-tag">photos</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                        <a href="{{ href_for('https://meye.dk/', 'https%3A%2F%2Fmeye.dk%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
-                            <span class="ss-name">meye.dk</span><span class="ss-tag">design</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                        <a href="{{ href_for('https://www.tooooools.app', 'https%3A%2F%2Fwww.tooooools.app') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
-                            <span class="ss-name">tooooools.app</span><span class="ss-tag">toys</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                    </div>
-                </section>
-
-                <section class="ss-section">
-                    <h3 class="ss-label">Experiments</h3>
-                    <div class="ss-list"{% if not socials_embed %} data-embed{% endif %}>
-                        <a href="{{ href_for('https://ai.alicemow.org/', 'https%3A%2F%2Fai.alicemow.org%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
-                            <span class="ss-name">alice-1b</span><span class="ss-tag">AI</span><span class="ss-go" aria-hidden="true">&#8599;</span>
-                        </a>
-                    </div>
-                </section>
+                    <section class="ss-section">
+                        <h3 class="ss-label">Experiments</h3>
+                        <div class="ss-list"{% if not socials_embed %} data-embed{% endif %}>
+                            <a href="{{ href_for('https://ai.alicemow.org/', 'https%3A%2F%2Fai.alicemow.org%2F') | safe }}"{% if socials_embed %} target="_top"{% else %} target="_blank" rel="noopener"{% endif %} class="ss-item">
+                                <span class="ss-name">alice-1b</span><span class="ss-tag">AI</span><span class="ss-go" aria-hidden="true">&#8599;</span>
+                            </a>
+                        </div>
+                    </section>
+                </div>
                 {% endif %}
             </div>
         </div>
