@@ -1,3 +1,12 @@
+{# The Connect panel, shared by the landing page and /socials.
+
+   On the landing page friend links open the floating site window in place
+   (`data-embed`). The standalone page has no site-window runtime, so its
+   links go through `/?site=...`, which opens the same window. #}
+
+{%- macro href_for(url, encoded) -%}
+{%- if socials_embed -%}/?site={{ encoded }}{%- else -%}{{ url }}{%- endif -%}
+{%- endmacro -%}
 
 <div class="ss-stage" data-ascii-stage data-video-src="/assets/socials-ascii.mp4?v=1">
     <div class="ss-media" aria-hidden="true">
